@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Ranking Results</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        .btn {
+            background-color: #28a745;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 4px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .btn:hover {
+            background-color: #218838;
+        }
+        .back-btn {
+            background-color: #007bff;
+        }
+        .back-btn:hover {
+            background-color: #0056b3;
+        }
+        .results-info {
+            margin-bottom: 20px;
+            text-align: center;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Resume Ranking Results</h1>
+        
+        <div class="results-info">
+            <p>Resumes ranked by relevance to job description</p>
+        </div>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>File Name</th>
+                    <th>Score %</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for result in results %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ result[0] }}</td>
+                    <td>{{ result[1] }}%</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <!-- Prepare results data for CSV export -->
+        {% set results_str = [] %}
+        {% for result in results %}
+            {% if loop.index0 > 0 %}{% set _ = results_str.append(',') %}{% endif %}
+            {% set _ = results_str.append(result[0]|replace(',', '')|replace('|', '')) %}
+            {% set _ = results_str.append('|') %}
+            {% set _ = results_str.append(result[1]|string) %}
+        {% endfor %}
+        
+        <a href="{{ url_for('export_csv', results=''.join(results_str)) }}" class="btn">Export to CSV</a>
+        <a href="{{ url_for('index') }}" class="btn back-btn">Back to Upload</a>
+    </div>
+</body>
+</html>
